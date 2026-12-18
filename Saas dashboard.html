@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseOps CRM — B2B Revenue & Pipeline Command Center</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        indigoBrand: {
+                            DEFAULT: '#4F46E5',
+                            dark: '#4338CA',
+                            light: '#EEF2FF',
+                            soft: '#E0E7FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Subtle custom scrollbar for tables and drawers */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigoBrand selection:text-white">
+
+    <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- ==================== APP SHELL ==================== -->
+    <div class="min-h-screen flex">
+
+        <!-- ==================== 1. LEFT SIDEBAR NAVIGATION ==================== -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out shrink-0">
+            <div>
+                <!-- Brand Header -->
+                <div class="h-16 sm:h-20 px-5 flex items-center justify-between border-b border-slate-800">
+                    <a href="#" onclick="switchNav('overview', event)" class="flex items-center gap-3 group">
+                        <div class="w-9 h-9 rounded-xl bg-indigoBrand flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+                            <!-- Custom Inline SVG Pulse Mark -->
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-display font-extrabold text-lg text-white tracking-tight block leading-none">
+                                Pulse<span class="text-indigo-400">Ops</span>
+                            </span>
+                            <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-1 block">B2B CRM Suite</span>
+                        </div>
+                    </a>
+
+                    <button onclick="toggleMobileSidebar(false)" aria-label="Close Menu" class="lg:hidden w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Items -->
+                <nav class="p-3.5 space-y-1" aria-label="Main Sidebar Navigation">
+                    <button id="nav-overview" onclick="switchNav('overview')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigoBrand text-white shadow-md shadow-indigo-600/20 transition-all">
+                        <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+                        <span>Overview</span>
+                    </button>
+
+                    <button id="nav-deals" onclick="switchNav('deals')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-handshake w-4 text-center"></i>
+                            <span>Leads &amp; Deals</span>
+                        </span>
+                        <span id="sidebar-deals-count" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-slate-800 text-indigo-300">8</span>
+                    </button>
+
+                    <button id="nav-clients" onclick="switchNav('clients')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+                        <i class="fa-solid fa-building w-4 text-center"></i>
+                        <span>Clients</span>
+                    </button>
+
+                    <button id="nav-analytics" onclick="switchNav('analytics')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+                        <i class="fa-solid fa-chart-line w-4 text-center"></i>
+                        <span>Analytics</span>
+                    </button>
+
+                    <button id="nav-settings" onclick="switchNav('settings')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+                        <i class="fa-solid fa-gear w-4 text-center"></i>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Bottom Workspace Quota Card -->
+            <div class="p-4 border-t border-slate-800">
+                <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/70 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-white">Q4 Revenue Target</span>
+                        <span class="font-bold text-indigo-300">78%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-700 overflow-hidden">
+                        <div class="h-full w-[78%] rounded-full bg-indigo-500"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">$195k of $250k closed ARR</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- ==================== 2. STICKY TOP BAR ==================== -->
+            <header class="sticky top-0 z-30 h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+                <!-- Left: Mobile Drawer Button + Global Search -->
+                <div class="flex items-center gap-3 flex-1 max-w-xl">
+                    <button onclick="toggleMobileSidebar(true)" aria-label="Open Navigation" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <div class="relative w-full">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="text"
+                            id="global-search-input"
+                            oninput="handleGlobalSearch(this.value)"
+                            placeholder="Search leads, companies, owners, or deals..."
+                            class="w-full pl-10 pr-8 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/60 focus:bg-white border border-transparent focus:border-indigoBrand text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+                        >
+                        <button id="clear-global-search" onclick="clearGlobalSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-circle-xmark text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Date Range Filter + New Lead CTA + User Profile -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Date Range Selector -->
+                    <div class="hidden sm:flex items-center gap-1.5 bg-slate-100 border border-slate-200/80 rounded-xl px-2.5 py-1.5">
+                        <i class="fa-regular fa-calendar text-indigoBrand text-xs"></i>
+                        <select id="date-range-select" onchange="handleDateRangeChange(this.value)" class="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer pr-1">
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d" selected>Last 30 Days</option>
+                            <option value="quarter">This Quarter</option>
+                        </select>
+                    </div>
+
+                    <!-- Add New Lead Button -->
+                    <button onclick="openNewLeadModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-indigoBrand hover:bg-indigoBrand-dark text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 active:scale-95 transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>New Lead</span>
+                    </button>
+
+                    <!-- User Profile Badge -->
+                    <div class="flex items-center gap-2.5 pl-1 sm:pl-2 border-l border-slate-200">
+                        <div class="w-9 h-9 rounded-xl bg-indigoBrand-light text-indigoBrand border border-indigoBrand/20 font-display font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0">
+                            AR
+                        </div>
+                        <div class="hidden xl:block leading-tight">
+                            <p class="text-xs font-bold text-slate-900">Ayesha Raza</p>
+                            <p class="text-[11px] text-slate-500">VP Revenue Ops</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Mobile Date Range Bar -->
+            <div class="sm:hidden bg-white border-b border-slate-200/70 px-4 py-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500">Reporting Window:</span>
+                <select id="mobile-date-range-select" onchange="handleDateRangeChange(this.value)" class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1 font-bold text-slate-700 outline-none">
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d" selected>Last 30 Days</option>
+                    <option value="quarter">This Quarter</option>
+                </select>
+            </div>
+
+            <!-- ==================== PAGE CONTENT CONTAINER ==================== -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
+
+                <!-- Page Header Context -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 id="page-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">Revenue &amp; Pipeline Overview</h1>
+                        <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Real-time B2B sales velocity, active pipeline stages, and conversion health.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white border border-slate-200/80 px-3.5 py-2 rounded-xl self-start sm:self-auto shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="active-period-label">Showing: Last 30 Days</span>
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 1: OVERVIEW (KPIs + CHART + TABLE) ==================== -->
+                <div id="view-overview" class="space-y-6">
+
+                    <!-- 3. 4 KPI STAT CARDS -->
+                    <section id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                        <!-- Populated dynamically via JS -->
+                    </section>
+
+                    <!-- 4. INTERACTIVE PIPELINE / REVENUE CHART & STAGE BREAKDOWN -->
+                    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                        <!-- Main Canvas Chart Card (8 cols) -->
+                        <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Pipeline &amp; Closed Revenue Trend</h2>
+                                    <p class="text-xs text-slate-500">Hover or tap data points to inspect monthly figures</p>
+                                </div>
+
+                                <!-- Chart Metric Toggle -->
+                                <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/70 text-xs font-bold">
+                                    <button id="chart-mode-both" onclick="setChartMode('both')" class="px-3 py-1.5 rounded-lg bg-white text-indigoBrand shadow-2xs transition-all">Both</button>
+                                    <button id="chart-mode-pipeline" onclick="setChartMode('pipeline')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all">Pipeline</button>
+                                    <button id="chart-mode-revenue" onclick="setChartMode('revenue')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all">Closed Won</button>
+                                </div>
+                            </div>
+
+                            <!-- Legend Strip -->
+                            <div class="flex flex-wrap items-center gap-5 text-xs font-semibold mb-3">
+                                <span class="inline-flex items-center gap-2 text-slate-700">
+                                    <span class="w-3 h-3 rounded-full bg-indigoBrand"></span>
+                                    <span>Weighted Pipeline ($k)</span>
+                                </span>
+                                <span class="inline-flex items-center gap-2 text-slate-700">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    <span>Closed Revenue ($k)</span>
+                                </span>
+                                <span id="chart-hover-readout" class="ml-auto font-mono text-xs font-bold text-indigoBrand bg-indigoBrand-light px-2.5 py-1 rounded-lg">
+                                    Hover chart to inspect
+                                </span>
+                            </div>
+
+                            <!-- Responsive Canvas Container -->
+                            <div class="relative w-full h-64 sm:h-72">
+                                <canvas id="pipeline-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Stage Funnel Summary Card (4 cols) -->
+                        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-5">
+                            <div>
+                                <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Deal Stage Distribution</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Click any stage to filter the table below</p>
+                            </div>
+
+                            <div id="stage-breakdown-list" class="space-y-3.5">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                <span class="text-slate-500 font-medium">Total Active Value</span>
+                                <span id="stage-total-value" class="font-display font-extrabold text-sm text-slate-900">$0</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. RECENT DEALS & LEADS TABLE -->
+                    <section id="deals-table-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                        <!-- Table Header & Filters -->
+                        <div class="p-5 sm:p-6 border-b border-slate-200/80 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h2 class="font-display font-bold text-lg text-slate-900">Recent Leads &amp; Enterprise Deals</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Select a row to inspect details, update stage, or log notes</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="table-filtered-count" class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">0 records</span>
+                                </div>
+                            </div>
+
+                            <!-- Status Filter Tabs -->
+                            <div id="status-filter-tabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Responsive Table Wrapper -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-5">Lead / Deal &amp; Company</th>
+                                        <th class="py-3.5 px-4">Stage</th>
+                                        <th class="py-3.5 px-4">Deal Value</th>
+                                        <th class="py-3.5 px-4">Owner</th>
+                                        <th class="py-3.5 px-4">Last Activity</th>
+                                        <th class="py-3.5 px-5 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="deals-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty Table State -->
+                        <div id="deals-empty-state" class="hidden p-10 text-center space-y-2">
+                            <div class="w-12 h-12 rounded-2xl bg-indigoBrand-light text-indigoBrand flex items-center justify-center mx-auto text-lg">
+                                <i class="fa-solid fa-filter-circle-xmark"></i>
+                            </div>
+                            <p class="font-display font-bold text-slate-900 text-sm">No matching leads or deals found</p>
+                            <p class="text-xs text-slate-500">Try clearing your search or switching the deal stage filter.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== VIEW 2: CLIENTS DIRECTORY ==================== -->
+                <div id="view-clients" class="hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="clients-grid">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 3: ANALYTICS INSIGHTS ==================== -->
+                <div id="view-analytics" class="hidden space-y-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+                            <h3 class="font-display font-bold text-lg text-slate-900">Lead Source Attribution</h3>
+                            <div id="source-breakdown-bars" class="space-y-4">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+                            <h3 class="font-display font-bold text-lg text-slate-900">Sales Rep Performance</h3>
+                            <div id="rep-leaderboard" class="space-y-3">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 4: WORKSPACE SETTINGS ==================== -->
+                <div id="view-settings" class="hidden">
+                    <div class="max-w-2xl bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Workspace &amp; Pipeline Preferences</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Configure default currency formatting and CRM notifications</p>
+                        </div>
+
+                        <form onsubmit="saveWorkspaceSettings(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Organization Name</label>
+                                    <input type="text" id="setting-org-name" value="PulseOps Enterprise Inc." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Primary Reporting Currency</label>
+                                    <select id="setting-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigoBrand">
+                                        <option value="USD" selected>USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="GBP">GBP (£)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">Stage Transition Alerts</p>
+                                    <p class="text-[11px] text-slate-500">Notify account owners when deals move to Proposal or Won</p>
+                                </div>
+                                <input type="checkbox" id="setting-alerts" checked class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                            </div>
+
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigoBrand hover:bg-indigoBrand-dark text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                                Save Preferences
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== 6A. DEAL DETAIL SLIDE-OVER DRAWER ==================== -->
+    <div id="deal-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeDealDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+        <div class="fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl flex flex-col">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <span id="dd-id-badge" class="text-[11px] font-mono font-bold text-indigoBrand bg-indigoBrand-light px-2.5 py-0.5 rounded-md">DEAL-101</span>
+                    <h3 id="dd-title" class="font-display font-extrabold text-lg text-slate-900 mt-1">Deal Title</h3>
+                </div>
+                <button onclick="closeDealDrawer()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div id="dd-body" class="flex-1 overflow-y-auto p-6 space-y-5">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                <button onclick="closeDealDrawer()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700">
+                    Close
+                </button>
+                <button id="dd-save-btn" class="px-5 py-2.5 rounded-xl bg-indigoBrand hover:bg-indigoBrand-dark text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6B. ADD NEW LEAD MODAL ==================== -->
+    <div id="new-lead-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeNewLeadModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="fixed inset-0 overflow-y-auto flex items-center justify-center p-4 pointer-events-none">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl pointer-events-auto space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-display font-extrabold text-xl text-slate-900">Add New B2B Lead</h3>
+                        <p class="text-xs text-slate-500">Create a lead and add it straight to your active pipeline</p>
+                    </div>
+                    <button onclick="closeNewLeadModal()" class="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form id="new-lead-form" onsubmit="handleAddNewLead(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Lead / Opportunity Name *</label>
+                        <input type="text" id="nl-name" required placeholder="e.g. Annual Seat Expansion — 150 Licenses" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Company Name *</label>
+                            <input type="text" id="nl-company" required placeholder="e.g. Northstar Logistics" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Contact Email *</label>
+                            <input type="email" id="nl-email" required placeholder="alex@northstar.io" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Deal Value (USD) *</label>
+                            <input type="number" id="nl-value" required min="500" step="100" placeholder="28000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Stage *</label>
+                            <select id="nl-stage" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigoBrand">
+                                <option value="Qualified">Qualified</option>
+                                <option value="Negotiating">Negotiating</option>
+                                <option value="Proposal">Proposal</option>
+                                <option value="Won">Won</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Account Owner *</label>
+                            <select id="nl-owner" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigoBrand">
+                                <option value="Ayesha Raza">Ayesha Raza</option>
+                                <option value="Daniel Brooks">Daniel Brooks</option>
+                                <option value="Zainab Tariq">Zainab Tariq</option>
+                                <option value="Marcus Vance">Marcus Vance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Initial Notes</label>
+                        <textarea id="nl-notes" rows="2" placeholder="Discovery call completed; stakeholder reviewing security docs..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-indigoBrand hover:bg-indigoBrand-dark text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all">
+                        Create Lead &amp; Update Pipeline
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message">Saved</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // -------------------- DATASET & PERIOD METRICS --------------------
+        const PERIOD_KPIS = {
+            '7d': {
+                label: 'Last 7 Days',
+                mrr: '$48,900',
+                mrrTrend: '+8.4%',
+                leads: '64',
+                leadsTrend: '+11.2%',
+                conv: '26.5%',
+                convTrend: '+2.1%',
+                avgDeal: '$19,400',
+                avgTrend: '+4.6%'
+            },
+            '30d': {
+                label: 'Last 30 Days',
+                mrr: '$184,500',
+                mrrTrend: '+14.8%',
+                leads: '248',
+                leadsTrend: '+19.3%',
+                conv: '24.2%',
+                convTrend: '+3.4%',
+                avgDeal: '$22,850',
+                avgTrend: '+6.9%'
+            },
+            'quarter': {
+                label: 'This Quarter',
+                mrr: '$542,000',
+                mrrTrend: '+21.5%',
+                leads: '712',
+                leadsTrend: '+16.0%',
+                conv: '25.8%',
+                convTrend: '+4.1%',
+                avgDeal: '$24,600',
+                avgTrend: '+9.2%'
+            }
+        };
+
+        const CHART_SERIES = {
+            '7d': {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                pipeline: [42, 46, 51, 49, 58, 61, 65],
+                revenue: [14, 18, 16, 22, 27, 29, 34]
+            },
+            '30d': {
+                labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'],
+                pipeline: [118, 134, 152, 184],
+                revenue: [46, 58, 71, 92]
+            },
+            'quarter': {
+                labels: ['Oct', 'Nov', 'Dec (Proj)'],
+                pipeline: [310, 425, 542],
+                revenue: [128, 174, 218]
+            }
+        };
+
+        const STAGES = ['All', 'Qualified', 'Negotiating', 'Proposal', 'Won'];
+
+        const INITIAL_DEALS = [
+            {
+                id: 'DEAL-1041',
+                name: 'Enterprise Workspace Rollout (250 Seats)',
+                company: 'Vanguard Freight Systems',
+                contact: 'Claire Bennett',
+                email: 'c.bennett@vanguardfreight.com',
+                stage: 'Proposal',
+                value: 48000,
+                owner: 'Ayesha Raza',
+                source: 'Inbound Demo',
+                lastActivity: '2 hours ago',
+                notes: 'Sent tailored annual pricing proposal with SSO and custom SLA addendum.'
+            },
+            {
+                id: 'DEAL-1042',
+                name: 'Multi-Region Analytics & API License',
+                company: 'Kinetix Health Labs',
+                contact: 'Dr. Omar Farooq',
+                email: 'ofarooq@kinetixlabs.io',
+                stage: 'Negotiating',
+                value: 36500,
+                owner: 'Daniel Brooks',
+                source: 'Outbound LinkedIn',
+                lastActivity: '5 hours ago',
+                notes: 'Legal reviewing data residency terms; procurement targeting Friday sign-off.'
+            },
+            {
+                id: 'DEAL-1043',
+                name: 'RevOps Automation & CRM Migration',
+                company: 'Meridian FinTech Corp',
+                contact: 'Hannah Lindqvist',
+                email: 'hlindqvist@meridianfin.com',
+                stage: 'Won',
+                value: 54000,
+                owner: 'Zainab Tariq',
+                source: 'Partner Referral',
+                lastActivity: 'Yesterday',
+                notes: 'Contract signed and kickoff onboarding scheduled for Monday morning.'
+            },
+            {
+                id: 'DEAL-1044',
+                name: 'Sales Team Seat Expansion (+80 Users)',
+                company: 'BrightPath Commerce',
+                contact: 'Jason Patel',
+                email: 'jpatel@brightpath.co',
+                stage: 'Qualified',
+                value: 19200,
+                owner: 'Marcus Vance',
+                source: 'Inbound Demo',
+                lastActivity: 'Yesterday',
+                notes: 'Technical discovery completed; confirmed budget fit for Q1 expansion.'
+            },
+            {
+                id: 'DEAL-1045',
+                name: 'Dedicated Cloud Instance & Audit Suite',
+                company: 'Apex Grid Energy',
+                contact: 'Rachel Kowalski',
+                email: 'r.kowalski@apexgrid.energy',
+                stage: 'Proposal',
+                value: 41000,
+                owner: 'Ayesha Raza',
+                source: 'Webinar',
+                lastActivity: '2 days ago',
+                notes: 'Architecture walkthrough wrapped up; awaiting VP Engineering feedback.'
+            },
+            {
+                id: 'DEAL-1046',
+                name: 'Starter Growth Plan + Priority Support',
+                company: 'Looma Media Group',
+                contact: 'Samir Haddad',
+                email: 'samir@loomamedia.tv',
+                stage: 'Won',
+                value: 14500,
+                owner: 'Daniel Brooks',
+                source: 'Inbound Demo',
+                lastActivity: '3 days ago',
+                notes: 'Paid annual invoice in full; workspace provisioned.'
+            },
+            {
+                id: 'DEAL-1047',
+                name: 'Global Support & Ticketing Integration',
+                company: 'Cobalt Supply Chain',
+                contact: 'Nadia Mensah',
+                email: 'nmensah@cobaltsupply.com',
+                stage: 'Negotiating',
+                value: 27800,
+                owner: 'Zainab Tariq',
+                source: 'Outbound LinkedIn',
+                lastActivity: '4 days ago',
+                notes: 'Discussing multi-year discount and quarterly billing schedule.'
+            },
+            {
+                id: 'DEAL-1048',
+                name: 'Pilot Program — 45 Operations Seats',
+                company: 'Stratos Aviation Tech',
+                contact: 'Liam O\'Connor',
+                email: 'loconnor@stratosav.com',
+                stage: 'Qualified',
+                value: 16400,
+                owner: 'Marcus Vance',
+                source: 'Cold Outreach',
+                lastActivity: '5 days ago',
+                notes: 'Initial qualification call strong; sandbox trial environment requested.'
+            }
+        ];
+
+        const CLIENTS_DATA = [
+            { name: 'Meridian FinTech Corp', industry: 'FinTech', tier: 'Enterprise', arr: '$54,000', health: 'Healthy', owner: 'Zainab Tariq' },
+            { name: 'Vanguard Freight Systems', industry: 'Logistics', tier: 'Growth', arr: '$48,000', health: 'Expansion', owner: 'Ayesha Raza' },
+            { name: 'Apex Grid Energy', industry: 'Clean Energy', tier: 'Enterprise', arr: '$41,000', health: 'Healthy', owner: 'Ayesha Raza' },
+            { name: 'Kinetix Health Labs', industry: 'HealthTech', tier: 'Growth', arr: '$36,500', health: 'Healthy', owner: 'Daniel Brooks' },
+            { name: 'Cobalt Supply Chain', industry: 'Supply Chain', tier: 'Mid-Market', arr: '$27,800', health: 'Attention', owner: 'Zainab Tariq' },
+            { name: 'Looma Media Group', industry: 'Digital Media', tier: 'Starter+', arr: '$14,500', health: 'Healthy', owner: 'Daniel Brooks' }
+        ];
+
+        // -------------------- APPLICATION STATE --------------------
+        let state = {
+            activeNav: 'overview',
+            dateRange: '30d',
+            searchQuery: '',
+            selectedStage: 'All',
+            chartMode: 'both', // 'both' | 'pipeline' | 'revenue'
+            deals: [...INITIAL_DEALS],
+            activeDrawerDealId: null,
+            hoverChartIndex: null
+        };
+
+        // -------------------- INITIALIZATION --------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStatusFilterTabs();
+            renderAllDashboard();
+            renderClientsView();
+            renderAnalyticsView();
+            bindChartHoverEvents();
+        });
+
+        window.addEventListener('resize', () => {
+            drawPipelineChart();
+        });
+
+        function renderAllDashboard() {
+            renderKPIs();
+            renderStageBreakdown();
+            renderDealsTable();
+            updateSidebarDealCount();
+            drawPipelineChart();
+        }
+
+        // -------------------- FORMATTERS --------------------
+        function formatUSD(amount) {
+            return '$' + Number(amount || 0).toLocaleString('en-US');
+        }
+
+        // -------------------- NAVIGATION & MOBILE DRAWER --------------------
+        function toggleMobileSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function switchNav(viewName, e) {
+            if (e) e.preventDefault();
+            state.activeNav = viewName;
+            toggleMobileSidebar(false);
+
+            // Highlight active nav item
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isCurrent = btn.id === `nav-${viewName}`;
+                btn.className = isCurrent
+                    ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigoBrand text-white shadow-md shadow-indigo-600/20 transition-all'
+                    : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all';
+                // Restore non-badge layout cleanly
+                if (btn.id !== 'nav-deals') {
+                    btn.className = isCurrent
+                        ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigoBrand text-white shadow-md shadow-indigo-600/20 transition-all'
+                        : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all';
+                }
+            });
+
+            // Toggle views
+            const views = {
+                overview: document.getElementById('view-overview'),
+                deals: document.getElementById('view-overview'),
+                clients: document.getElementById('view-clients'),
+                analytics: document.getElementById('view-analytics'),
+                settings: document.getElementById('view-settings')
+            };
+
+            Object.values(views).forEach(v => v.classList.add('hidden'));
+            views[viewName].classList.remove('hidden');
+
+            const titles = {
+                overview: ['Revenue & Pipeline Overview', 'Real-time B2B sales velocity, active pipeline stages, and conversion health.'],
+                deals: ['Leads & Deals Pipeline', 'Track, filter, and advance active B2B opportunities across stages.'],
+                clients: ['Enterprise Clients Directory', 'Account tiers, annualized recurring value, and customer health status.'],
+                analytics: ['Revenue & Funnel Analytics', 'Channel attribution and sales representative performance breakdown.'],
+                settings: ['Workspace Settings', 'Manage organization defaults, currency display, and alerts.']
+            };
+
+            document.getElementById('page-title').textContent = titles[viewName][0];
+            document.getElementById('page-subtitle').textContent = titles[viewName][1];
+
+            if (viewName === 'deals') {
+                const sec = document.getElementById('deals-table-section');
+                if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            if (viewName === 'overview') {
+                setTimeout(() => drawPipelineChart(), 50);
+            }
+        }
+
+        function updateSidebarDealCount() {
+            document.getElementById('sidebar-deals-count').textContent = state.deals.length;
+        }
+
+        // -------------------- DATE RANGE & SEARCH --------------------
+        function handleDateRangeChange(range) {
+            state.dateRange = range;
+            state.hoverChartIndex = null;
+            document.getElementById('date-range-select').value = range;
+            document.getElementById('mobile-date-range-select').value = range;
+            document.getElementById('active-period-label').textContent = `Showing: ${PERIOD_KPIS[range].label}`;
+            renderKPIs();
+            drawPipelineChart();
+        }
+
+        function handleGlobalSearch(query) {
+            state.searchQuery = query.trim().toLowerCase();
+            document.getElementById('clear-global-search').classList.toggle('hidden', query.length === 0);
+            renderDealsTable();
+        }
+
+        function clearGlobalSearch() {
+            document.getElementById('global-search-input').value = '';
+            handleGlobalSearch('');
+        }
+
+        // -------------------- KPI CARDS --------------------
+        function renderKPIs() {
+            const p = PERIOD_KPIS[state.dateRange] || PERIOD_KPIS['30d'];
+            // Dynamic bonus from newly added deals
+            const addedPipelineValue = state.deals.slice(INITIAL_DEALS.length).reduce((s, d) => s + d.value, 0);
+            const totalLeadsCount = Number(p.leads.replace(/,/g, '')) + (state.deals.length - INITIAL_DEALS.length);
+
+            const cards = [
+                {
+                    title: 'Pipeline / MRR Value',
+                    value: addedPipelineValue > 0 ? formatUSD(184500 + addedPipelineValue) : p.mrr,
+                    trend: p.mrrTrend,
+                    icon: 'fa-dollar-sign',
+                    sub: 'Weighted active & recurring'
+                },
+                {
+                    title: 'Active Leads',
+                    value: totalLeadsCount.toLocaleString('en-US'),
+                    trend: p.leadsTrend,
+                    icon: 'fa-user-plus',
+                    sub: 'Qualified inbound & outbound'
+                },
+                {
+                    title: 'Conversion Rate',
+                    value: p.conv,
+                    trend: p.convTrend,
+                    icon: 'fa-arrow-trend-up',
+                    sub: 'Lead-to-close efficiency'
+                },
+                {
+                    title: 'Avg Deal Size',
+                    value: p.avgDeal,
+                    trend: p.avgTrend,
+                    icon: 'fa-briefcase',
+                    sub: 'Contract value per deal'
+                }
+            ];
+
+            document.getElementById('kpi-grid').innerHTML = cards.map(c => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-indigoBrand/40 transition-colors space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${c.title}</span>
+                        <div class="w-9 h-9 rounded-xl bg-indigoBrand-light text-indigoBrand flex items-center justify-center text-sm">
+                            <i class="fa-solid ${c.icon}"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex items-baseline justify-between gap-2">
+                        <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">${c.value}</p>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                            <i class="fa-solid fa-caret-up"></i> ${c.trend}
+                        </span>
+                    </div>
+
+                    <p class="text-[11px] text-slate-400 font-medium">${c.sub}</p>
+                </div>
+            `).join('');
+        }
+
+        // -------------------- STAGE BREAKDOWN --------------------
+        function getStageBadgeClass(stage) {
+            switch (stage) {
+                case 'Won':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'Negotiating':
+                    return 'bg-amber-50 text-amber-700 border-amber-200';
+                case 'Proposal':
+                    return 'bg-indigoBrand-light text-indigoBrand border-indigoBrand/25';
+                default:
+                    return 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+        }
+
+        function renderStageBreakdown() {
+            const stageNames = ['Qualified', 'Negotiating', 'Proposal', 'Won'];
+            const totalVal = state.deals.reduce((s, d) => s + d.value, 0) || 1;
+            document.getElementById('stage-total-value').textContent = formatUSD(totalVal);
+
+            const barColors = {
+                Qualified: 'bg-slate-500',
+                Negotiating: 'bg-amber-500',
+                Proposal: 'bg-indigoBrand',
+                Won: 'bg-emerald-500'
+            };
+
+            document.getElementById('stage-breakdown-list').innerHTML = stageNames.map(st => {
+                const items = state.deals.filter(d => d.stage === st);
+                const val = items.reduce((s, d) => s + d.value, 0);
+                const pct = Math.min(100, Math.round((val / totalVal) * 100));
+                const isActive = state.selectedStage === st;
+
+                return `
+                    <button type="button" onclick="selectStageFilter('${st}')" class="w-full text-left p-2.5 rounded-xl border ${isActive ? 'border-indigoBrand bg-indigoBrand-light/50' : 'border-slate-100 hover:bg-slate-50'} transition-all space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">${st} <span class="text-slate-400 font-medium">(${items.length})</span></span>
+                            <span class="font-display font-extrabold text-slate-900">${formatUSD(val)}</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full rounded-full ${barColors[st]} transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // -------------------- INTERACTIVE CANVAS CHART --------------------
+        function setChartMode(mode) {
+            state.chartMode = mode;
+            ['both', 'pipeline', 'revenue'].forEach(m => {
+                const btn = document.getElementById(`chart-mode-${m}`);
+                btn.className = m === mode
+                    ? 'px-3 py-1.5 rounded-lg bg-white text-indigoBrand shadow-2xs transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+            });
+            drawPipelineChart();
+        }
+
+        let chartPointsCache = [];
+
+        function drawPipelineChart() {
+            const canvas = document.getElementById('pipeline-canvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const width = parent.clientWidth;
+            const height = parent.clientHeight;
+
+            if (width === 0 || height === 0) return;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, width, height);
+
+            const series = CHART_SERIES[state.dateRange] || CHART_SERIES['30d'];
+            const labels = series.labels;
+            const pipeVals = series.pipeline.map((v, i) =>
+                i === series.pipeline.length - 1 && state.deals.length > INITIAL_DEALS.length
+                    ? v + Math.round(state.deals.slice(INITIAL_DEALS.length).reduce((s, d) => s + d.value, 0) / 1000)
+                    : v
+            );
+            const revVals = series.revenue;
+
+            const allNums = [
+                ...(state.chartMode !== 'revenue' ? pipeVals : []),
+                ...(state.chartMode !== 'pipeline' ? revVals : [])
+            ];
+            const maxVal = Math.max(...allNums, 50) * 1.15;
+
+            const padLeft = 46;
+            const padRight = 20;
+            const padTop = 18;
+            const padBottom = 32;
+            const plotW = Math.max(40, width - padLeft - padRight);
+            const plotH = Math.max(40, height - padTop - padBottom);
+
+            // Horizontal Gridlines & Y-axis Labels
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const gridSteps = 4;
+
+            for (let g = 0; g <= gridSteps; g++) {
+                const ratio = g / gridSteps;
+                const y = padTop + plotH - (ratio * plotH);
+                const valLabel = Math.round((ratio * maxVal));
+
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748B';
+                ctx.fillText(`$${valLabel}k`, padLeft - 8, y);
+            }
+
+            // Compute X/Y Points
+            chartPointsCache = labels.map((lbl, idx) => {
+                const x = labels.length === 1
+                    ? padLeft + plotW / 2
+                    : padLeft + (idx / (labels.length - 1)) * plotW;
+                const pipeY = padTop + plotH - ((pipeVals[idx] / maxVal) * plotH);
+                const revY = padTop + plotH - ((revVals[idx] / maxVal) * plotH);
+
+                // X-axis label
+                ctx.fillStyle = '#475569';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(lbl, x, padTop + plotH + 10);
+
+                return { idx, label: lbl, x, pipeVal: pipeVals[idx], pipeY, revVal: revVals[idx], revY };
+            });
+
+            // Hover Vertical Guide Line
+            if (state.hoverChartIndex !== null && chartPointsCache[state.hoverChartIndex]) {
+                const hp = chartPointsCache[state.hoverChartIndex];
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(hp.x, padTop);
+                ctx.lineTo(hp.x, padTop + plotH);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Helper to draw line + area + dots
+            function drawSeriesLine(getY, strokeColor, fillTop, fillBottom) {
+                if (chartPointsCache.length === 0) return;
+
+                // Area gradient
+                const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+                grad.addColorStop(0, fillTop);
+                grad.addColorStop(1, fillBottom);
+
+                ctx.beginPath();
+                chartPointsCache.forEach((pt, i) => {
+                    const y = getY(pt);
+                    if (i === 0) ctx.moveTo(pt.x, y);
+                    else ctx.lineTo(pt.x, y);
+                });
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = 2.5;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+
+                // Fill under line
+                ctx.lineTo(chartPointsCache[chartPointsCache.length - 1].x, padTop + plotH);
+                ctx.lineTo(chartPointsCache[0].x, padTop + plotH);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Dots
+                chartPointsCache.forEach((pt, i) => {
+                    const y = getY(pt);
+                    const isHovered = state.hoverChartIndex === i;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, y, isHovered ? 6 : 4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                    ctx.lineWidth = isHovered ? 3 : 2.5;
+                    ctx.strokeStyle = strokeColor;
+                    ctx.stroke();
+                });
+            }
+
+            if (state.chartMode === 'both' || state.chartMode === 'pipeline') {
+                drawSeriesLine(
+                    pt => pt.pipeY,
+                    '#4F46E5',
+                    'rgba(79, 70, 229, 0.18)',
+                    'rgba(79, 70, 229, 0.0)'
+                );
+            }
+
+            if (state.chartMode === 'both' || state.chartMode === 'revenue') {
+                drawSeriesLine(
+                    pt => pt.revY,
+                    '#10B981',
+                    'rgba(16, 185, 129, 0.16)',
+                    'rgba(16, 185, 129, 0.0)'
+                );
+            }
+
+            ctx.restore();
+        }
+
+        function bindChartHoverEvents() {
+            const canvas = document.getElementById('pipeline-canvas');
+            const readout = document.getElementById('chart-hover-readout');
+            if (!canvas) return;
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                if (chartPointsCache.length === 0) return;
+
+                let closestIdx = 0;
+                let minDist = Infinity;
+                chartPointsCache.forEach((pt, idx) => {
+                    const dist = Math.abs(pt.x - mouseX);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+
+                state.hoverChartIndex = closestIdx;
+                const pt = chartPointsCache[closestIdx];
+                readout.textContent = `${pt.label}: Pipeline $${pt.pipeVal}k • Won $${pt.revVal}k`;
+                drawPipelineChart();
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                state.hoverChartIndex = null;
+                readout.textContent = 'Hover chart to inspect';
+                drawPipelineChart();
+            });
+        }
+
+        // -------------------- DEALS TABLE & STATUS FILTERS --------------------
+        function renderStatusFilterTabs() {
+            const container = document.getElementById('status-filter-tabs');
+            container.innerHTML = STAGES.map(st => {
+                const active = state.selectedStage === st;
+                const count = st === 'All' ? state.deals.length : state.deals.filter(d => d.stage === st).length;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectStageFilter('${st}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                            active
+                            ? 'bg-indigoBrand text-white shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200/70 text-slate-700'
+                        }"
+                    >
+                        <span>${st}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStageFilter(stage) {
+            state.selectedStage = stage;
+            renderStatusFilterTabs();
+            renderStageBreakdown();
+            renderDealsTable();
+        }
+
+        function renderDealsTable() {
+            const tbody = document.getElementById('deals-table-body');
+            const emptyEl = document.getElementById('deals-empty-state');
+            const countBadge = document.getElementById('table-filtered-count');
+
+            const filtered = state.deals.filter(d => {
+                const matchesStage = state.selectedStage === 'All' || d.stage === state.selectedStage;
+                const matchesQuery = !state.searchQuery ||
+                    d.name.toLowerCase().includes(state.searchQuery) ||
+                    d.company.toLowerCase().includes(state.searchQuery) ||
+                    d.owner.toLowerCase().includes(state.searchQuery) ||
+                    d.id.toLowerCase().includes(state.searchQuery);
+                return matchesStage && matchesQuery;
+            });
+
+            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'record' : 'records'}`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            tbody.innerHTML = filtered.map(d => {
+                const badgeStyle = getStageBadgeClass(d.stage);
+                return `
+                    <tr onclick="openDealDrawer('${d.id}')" class="hover:bg-indigoBrand-light/30 cursor-pointer transition-colors group">
+                        <td class="py-3.5 px-5">
+                            <p class="font-bold text-slate-900 group-hover:text-indigoBrand transition-colors line-clamp-1">${d.name}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${d.company} • <span class="font-mono text-[11px] text-slate-400">${d.id}</span></p>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${badgeStyle}">${d.stage}</span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap font-display font-extrabold text-slate-900">${formatUSD(d.value)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs font-semibold text-slate-700">${d.owner}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500">${d.lastActivity}</td>
+                        <td class="py-3.5 px-5 whitespace-nowrap text-right">
+                            <button type="button" onclick="event.stopPropagation(); openDealDrawer('${d.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 group-hover:bg-indigoBrand text-slate-700 group-hover:text-white text-xs font-bold transition-colors">
+                                Inspect
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // -------------------- DEAL DETAIL SLIDE-OVER DRAWER --------------------
+        function openDealDrawer(dealId) {
+            const deal = state.deals.find(d => d.id === dealId);
+            if (!deal) return;
+            state.activeDrawerDealId = dealId;
+
+            document.getElementById('dd-id-badge').textContent = deal.id;
+            document.getElementById('dd-title').textContent = deal.name;
+
+            document.getElementById('dd-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <p class="text-[10px] font-bold uppercase text-slate-400">Company</p>
+                        <p class="text-sm font-bold text-slate-900 mt-0.5">${deal.company}</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <p class="text-[10px] font-bold uppercase text-slate-400">Deal Value</p>
+                        <p class="font-display text-base font-extrabold text-indigoBrand mt-0.5">${formatUSD(deal.value)}</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Primary Contact:</span>
+                        <span class="font-bold text-slate-800">${deal.contact}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Email:</span>
+                        <span class="font-semibold text-indigoBrand">${deal.email}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Lead Source:</span>
+                        <span class="font-semibold text-slate-800">${deal.source}</span>
+                    </div>
+                </div>
+
+                <!-- Update Stage Control -->
+                <div>
+                    <label for="dd-stage-select" class="block text-xs font-bold text-slate-700 mb-1.5">Pipeline Stage</label>
+                    <select id="dd-stage-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800 bg-white outline-none focus:border-indigoBrand">
+                        <option value="Qualified" ${deal.stage === 'Qualified' ? 'selected' : ''}>Qualified</option>
+                        <option value="Negotiating" ${deal.stage === 'Negotiating' ? 'selected' : ''}>Negotiating</option>
+                        <option value="Proposal" ${deal.stage === 'Proposal' ? 'selected' : ''}>Proposal</option>
+                        <option value="Won" ${deal.stage === 'Won' ? 'selected' : ''}>Won</option>
+                    </select>
+                </div>
+
+                <!-- Update Owner Control -->
+                <div>
+                    <label for="dd-owner-select" class="block text-xs font-bold text-slate-700 mb-1.5">Assigned Account Owner</label>
+                    <select id="dd-owner-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white outline-none focus:border-indigoBrand">
+                        <option value="Ayesha Raza" ${deal.owner === 'Ayesha Raza' ? 'selected' : ''}>Ayesha Raza</option>
+                        <option value="Daniel Brooks" ${deal.owner === 'Daniel Brooks' ? 'selected' : ''}>Daniel Brooks</option>
+                        <option value="Zainab Tariq" ${deal.owner === 'Zainab Tariq' ? 'selected' : ''}>Zainab Tariq</option>
+                        <option value="Marcus Vance" ${deal.owner === 'Marcus Vance' ? 'selected' : ''}>Marcus Vance</option>
+                    </select>
+                </div>
+
+                <!-- Deal Notes -->
+                <div>
+                    <label for="dd-notes-input" class="block text-xs font-bold text-slate-700 mb-1.5">Deal &amp; Activity Notes</label>
+                    <textarea id="dd-notes-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigoBrand">${deal.notes}</textarea>
+                </div>
+            `;
+
+            document.getElementById('dd-save-btn').onclick = () => saveDealDrawerChanges(dealId);
+            document.getElementById('deal-drawer').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function saveDealDrawerChanges(dealId) {
+            const deal = state.deals.find(d => d.id === dealId);
+            if (!deal) return;
+
+            deal.stage = document.getElementById('dd-stage-select').value;
+            deal.owner = document.getElementById('dd-owner-select').value;
+            deal.notes = document.getElementById('dd-notes-input').value.trim();
+            deal.lastActivity = 'Just now';
+
+            renderStatusFilterTabs();
+            renderAllDashboard();
+            closeDealDrawer();
+            showToast(`Updated ${deal.id} → ${deal.stage}`);
+        }
+
+        function closeDealDrawer() {
+            state.activeDrawerDealId = null;
+            document.getElementById('deal-drawer').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // -------------------- ADD NEW LEAD MODAL --------------------
+        function openNewLeadModal() {
+            document.getElementById('new-lead-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeNewLeadModal() {
+            document.getElementById('new-lead-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function handleAddNewLead(e) {
+            e.preventDefault();
+            const name = document.getElementById('nl-name').value.trim();
+            const company = document.getElementById('nl-company').value.trim();
+            const email = document.getElementById('nl-email').value.trim();
+            const value = Number(document.getElementById('nl-value').value) || 15000;
+            const stage = document.getElementById('nl-stage').value;
+            const owner = document.getElementById('nl-owner').value;
+            const notes = document.getElementById('nl-notes').value.trim() || 'New B2B lead logged via CRM dashboard.';
+
+            const newDeal = {
+                id: 'DEAL-' + Math.floor(1050 + Math.random() * 8900),
+                name,
+                company,
+                contact: company.split(' ')[0] + ' Contact',
+                email,
+                stage,
+                value,
+                owner,
+                source: 'Manual Entry',
+                lastActivity: 'Just now',
+                notes
+            };
+
+            state.deals.unshift(newDeal);
+            document.getElementById('new-lead-form').reset();
+            closeNewLeadModal();
+            renderStatusFilterTabs();
+            renderAllDashboard();
+            showToast(`Added "${name}" (${stage})`);
+        }
+
+        // -------------------- SECONDARY VIEWS (CLIENTS, ANALYTICS, SETTINGS) --------------------
+        function renderClientsView() {
+            const grid = document.getElementById('clients-grid');
+            grid.innerHTML = CLIENTS_DATA.map(cl => {
+                const healthColor = cl.health === 'Attention'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigoBrand">${cl.industry}</span>
+                                <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">${cl.name}</h3>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${healthColor}">${cl.health}</span>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">Owner: <strong class="text-slate-800">${cl.owner}</strong></span>
+                            <span class="font-display font-extrabold text-sm text-slate-900">${cl.arr} / yr</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAnalyticsView() {
+            const sources = [
+                { label: 'Inbound Product Demos', pct: 42, color: 'bg-indigoBrand' },
+                { label: 'Outbound LinkedIn & Email', pct: 28, color: 'bg-indigo-500' },
+                { label: 'Partner & Client Referrals', pct: 18, color: 'bg-emerald-500' },
+                { label: 'Webinars & Content', pct: 12, color: 'bg-amber-500' }
+            ];
+
+            document.getElementById('source-breakdown-bars').innerHTML = sources.map(s => `
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold text-slate-700">
+                        <span>${s.label}</span>
+                        <span>${s.pct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full ${s.color}" style="width: ${s.pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            const reps = [
+                { name: 'Ayesha Raza', deals: 6, won: '$112,400' },
+                { name: 'Zainab Tariq', deals: 5, won: '$96,800' },
+                { name: 'Daniel Brooks', deals: 4, won: '$74,200' },
+                { name: 'Marcus Vance', deals: 4, won: '$61,500' }
+            ];
+
+            document.getElementById('rep-leaderboard').innerHTML = reps.map((r, i) => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-indigoBrand-light text-indigoBrand font-extrabold flex items-center justify-center">#${i + 1}</span>
+                        <div>
+                            <p class="font-bold text-slate-900">${r.name}</p>
+                            <p class="text-[11px] text-slate-500">${r.deals} active &amp; closed deals</p>
+                        </div>
+                    </div>
+                    <span class="font-display font-extrabold text-sm text-slate-900">${r.won}</span>
+                </div>
+            `).join('');
+        }
+
+        function saveWorkspaceSettings(e) {
+            e.preventDefault();
+            const org = document.getElementById('setting-org-name').value.trim() || 'PulseOps';
+            showToast(`Saved settings for ${org}`);
+        }
+
+        // -------------------- TOAST HELPER --------------------
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
